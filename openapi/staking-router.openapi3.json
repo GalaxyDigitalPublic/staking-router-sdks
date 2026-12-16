@@ -846,6 +846,87 @@
         ]
       }
     },
+    "/v1/ethereum/validator-requests": {
+      "post": {
+        "summary": "List validator requests",
+        "description": "Retrieve the top-ups, partial exits and consolidations on the caller's validators, newest first. Each entry carries its current status, the epoch, slot and time it was set, and its amounts in gwei. `type` (`TOPUP`, `PARTIAL_EXIT` or `CONSOLIDATION`) and `status` (`SUBMITTED`, `QUEUED`, `COMPLETED`, `REJECTED` or `REMOVED_WITHOUT_EFFECT`) are exact, case-sensitive names. Omit a filter to match all values. `start_epoch`/`end_epoch` bound `submitted_epoch`, and `start_date`/`end_date` (UTC, YYYY-MM-DD) bound the submission date; both bounds are inclusive. A range is optional. Send either the epoch pair or the date pair, not both. A request that can never settle keeps its SUBMITTED or QUEUED status for good, and `status_reason` says why. History starts when tracking starts; requests made before that are not listed.",
+        "operationId": "StakingRouterService_ListValidatorRequests",
+        "responses": {
+          "200": {
+            "description": "Page of validator requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListValidatorRequestsResponse"
+                },
+                "examples": {
+                  "response": {
+                    "value": {
+                      "requests": [
+                        {
+                          "id": "6f1c0b52-6c0e-4b7e-9d0a-0c5d2a3f9a11",
+                          "type": "PARTIAL_EXIT",
+                          "pubkey": "0x8a2f5c3b...",
+                          "status": "COMPLETED",
+                          "status_epoch": "123460",
+                          "status_slot": "3950720",
+                          "status_at": "2026-12-15T10:21:35Z",
+                          "submitted_epoch": "123400",
+                          "submitted_slot": "3948800",
+                          "submitted_at": "2026-12-15T10:18:00Z",
+                          "validator_index": "1221841",
+                          "requested_amount_gwei": "5000000000",
+                          "accepted_amount_gwei": "5000000000",
+                          "changed_amount_gwei": "5000000000"
+                        }
+                      ],
+                      "metadata": {
+                        "next_cursor": "<NEXT_CURSOR>"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter or pagination parameter. An unsupported `type` is `UNSUPPORTED_OPERATION_TYPE` and an unsupported `status` is `UNSUPPORTED_OPERATION_STATUS`, each with `details.parameter` naming the key. A date range and an epoch range sent together is `INVALID_REQUEST`. A malformed or reversed date range is `INVALID_DATE_RANGE`. A single epoch bound or a reversed epoch range is `INVALID_EPOCH_RANGE`.",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "examples": {
+                  "response": {
+                    "value": {
+                      "error": {
+                        "code": "UNSUPPORTED_OPERATION_TYPE",
+                        "message": "field \"type\" must be one of TOPUP, PARTIAL_EXIT, CONSOLIDATION",
+                        "details": {
+                          "parameter": "type"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListValidatorRequestsRequest"
+              }
+            }
+          },
+          "description": "ListValidatorRequestsRequest is the request for a page of validator requests.",
+          "required": true
+        },
+        "tags": [
+          "Ethereum Validators"
+        ]
+      }
+    },
     "/v1/ethereum/validators": {
       "get": {
         "summary": "List validators",
@@ -3765,6 +3846,75 @@
         },
         "description": "ListOperatorsResponse is the response containing operators."
       },
+      "ListValidatorRequestsRequest": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Filter by request type: TOPUP, PARTIAL_EXIT or CONSOLIDATION, exact and case-sensitive."
+          },
+          "status": {
+            "type": "string",
+            "description": "Filter by status: SUBMITTED, QUEUED, COMPLETED, REJECTED or REMOVED_WITHOUT_EFFECT, exact and case-sensitive."
+          },
+          "pubkeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filter by validator public keys (96 hex chars with 0x prefix each, at most 50). For a CONSOLIDATION,\nmatches the source."
+          },
+          "start_epoch": {
+            "type": "string",
+            "format": "uint64",
+            "example": 300000,
+            "description": "Inclusive lower bound on submitted_epoch. A range is optional. Specify start_epoch and end_epoch\ntogether, or start_date and end_date together. Send either range, not both: a request with both is\nINVALID_REQUEST."
+          },
+          "end_epoch": {
+            "type": "string",
+            "format": "uint64",
+            "example": 301000,
+            "description": "Inclusive upper bound on submitted_epoch."
+          },
+          "start_date": {
+            "type": "string",
+            "example": "2026-01-01",
+            "description": "Inclusive lower bound on the submission date (UTC, YYYY-MM-DD)."
+          },
+          "end_date": {
+            "type": "string",
+            "example": "2026-01-31",
+            "description": "Inclusive upper bound on the submission date (UTC, YYYY-MM-DD)."
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "example": 20,
+            "description": "Maximum number of results to return (default: 100, max: 250)."
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response (PageInfo.next_cursor)."
+          }
+        },
+        "description": "ListValidatorRequestsRequest is the request for a page of validator requests."
+      },
+      "ListValidatorRequestsResponse": {
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidatorRequest"
+            },
+            "description": "Requests, newest first by submission time, then by ID."
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "description": "ListValidatorRequestsResponse is the response containing a page of validator requests."
+      },
       "ListValidatorsResponse": {
         "type": "object",
         "properties": {
@@ -4594,6 +4744,86 @@
           }
         },
         "description": "ValidatorFeeRecipientStatus contains the fee recipient update status."
+      },
+      "ValidatorRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Request ID (UUID)."
+          },
+          "type": {
+            "type": "string",
+            "description": "Request type: TOPUP, PARTIAL_EXIT or CONSOLIDATION. For a CONSOLIDATION, pubkey is the\nsource. A switch to compounding credentials is a CONSOLIDATION whose target is the validator itself."
+          },
+          "pubkey": {
+            "type": "string",
+            "description": "Validator public key (96 hex chars with 0x prefix). For a CONSOLIDATION, the source."
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status: SUBMITTED, QUEUED, COMPLETED, REJECTED or REMOVED_WITHOUT_EFFECT. SUBMITTED means\nthe outcome is not known yet, or that it can never be known. QUEUED means accepted into the beacon\nqueue and waiting, or that the queue entry left without a settlement that can be proven. COMPLETED, REJECTED and REMOVED_WITHOUT_EFFECT are\nfinal and are never rewritten."
+          },
+          "status_epoch": {
+            "type": "string",
+            "format": "uint64",
+            "description": "Epoch in which the current status was set."
+          },
+          "status_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time the current status was set."
+          },
+          "status_slot": {
+            "type": "string",
+            "format": "uint64",
+            "description": "Slot in which the current status was set."
+          },
+          "submitted_epoch": {
+            "type": "string",
+            "format": "uint64",
+            "description": "Epoch in which the request was made on chain."
+          },
+          "submitted_slot": {
+            "type": "string",
+            "format": "uint64",
+            "description": "Slot in which the request was made on chain."
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time the request was made on chain (the time of submitted_slot)."
+          },
+          "validator_index": {
+            "type": "string",
+            "format": "uint64",
+            "description": "Beacon validator index of the source. Absent only when neither Concorde nor the validator\nregistry knows it yet."
+          },
+          "requested_amount_gwei": {
+            "type": "string",
+            "format": "uint64",
+            "description": "Amount requested in gwei. Set for top-ups and partial exits only."
+          },
+          "accepted_amount_gwei": {
+            "type": "string",
+            "format": "uint64",
+            "description": "Amount accepted in gwei. Set for top-ups and partial exits that entered the queue."
+          },
+          "changed_amount_gwei": {
+            "type": "string",
+            "format": "uint64",
+            "description": "Amount in gwei that the validator balance changed by. 0 for REJECTED and REMOVED_WITHOUT_EFFECT.\nAbsent until the request is settled."
+          },
+          "target_pubkey": {
+            "type": "string",
+            "description": "Target validator public key (96 hex chars with 0x prefix), for a CONSOLIDATION whose target is a\nvalidator of the caller's tenant. Absent otherwise, including when the target belongs to another tenant."
+          },
+          "status_reason": {
+            "type": "string",
+            "description": "Why a SUBMITTED or QUEUED request can never be settled. Present only on such a request, and absent\notherwise: an absent reason means the request is still being processed, or it is settled. Values:\ncoverage_start, tracking_start, uncovered, event_incomplete, unpaired_entry and topup_unlinked. A\nstring, not an enum: clients must accept values they do not know."
+          }
+        },
+        "description": "ValidatorRequest is one top-up, partial exit or consolidation on a validator of the caller's tenant.\ntype and status are strings, not enums, so new values can be added without a breaking change.\nClients must accept values they do not know."
       },
       "ValidatorStatus": {
         "type": "string",

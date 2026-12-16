@@ -782,6 +782,48 @@ type ListOperatorsResponse struct {
 	Operators *[]Operator `json:"operators,omitempty"`
 }
 
+// ListValidatorRequestsRequest ListValidatorRequestsRequest is the request for a page of validator requests.
+type ListValidatorRequestsRequest struct {
+	// EndDate Inclusive upper bound on the submission date (UTC, YYYY-MM-DD).
+	EndDate *string `json:"end_date,omitempty"`
+
+	// EndEpoch Inclusive upper bound on submitted_epoch.
+	EndEpoch *string `json:"end_epoch,omitempty"`
+
+	// NextCursor Pagination cursor from previous response (PageInfo.next_cursor).
+	NextCursor *string `json:"next_cursor,omitempty"`
+
+	// PageSize Maximum number of results to return (default: 100, max: 250).
+	PageSize *int32 `json:"page_size,omitempty"`
+
+	// Pubkeys Filter by validator public keys (96 hex chars with 0x prefix each, at most 50). For a CONSOLIDATION,
+	// matches the source.
+	Pubkeys *[]string `json:"pubkeys,omitempty"`
+
+	// StartDate Inclusive lower bound on the submission date (UTC, YYYY-MM-DD).
+	StartDate *string `json:"start_date,omitempty"`
+
+	// StartEpoch Inclusive lower bound on submitted_epoch. A range is optional. Specify start_epoch and end_epoch
+	// together, or start_date and end_date together. Send either range, not both: a request with both is
+	// INVALID_REQUEST.
+	StartEpoch *string `json:"start_epoch,omitempty"`
+
+	// Status Filter by status: SUBMITTED, QUEUED, COMPLETED, REJECTED or REMOVED_WITHOUT_EFFECT, exact and case-sensitive.
+	Status *string `json:"status,omitempty"`
+
+	// Type Filter by request type: TOPUP, PARTIAL_EXIT or CONSOLIDATION, exact and case-sensitive.
+	Type *string `json:"type,omitempty"`
+}
+
+// ListValidatorRequestsResponse ListValidatorRequestsResponse is the response containing a page of validator requests.
+type ListValidatorRequestsResponse struct {
+	// Metadata PageInfo contains pagination metadata for list responses.
+	Metadata *PageInfo `json:"metadata,omitempty"`
+
+	// Requests Requests, newest first by submission time, then by ID.
+	Requests *[]ValidatorRequest `json:"requests,omitempty"`
+}
+
 // ListValidatorsResponse ListValidatorsResponse is the response containing a list of validators.
 type ListValidatorsResponse struct {
 	// Metadata PageInfo contains pagination metadata for list responses.
@@ -1382,6 +1424,69 @@ type ValidatorFeeRecipientStatus struct {
 	//  - FEE_RECIPIENT_UPDATED: Update has been applied.
 	//  - FEE_RECIPIENT_FAILED: Update failed.
 	Status *FeeRecipientUpdateStatus `json:"status,omitempty"`
+}
+
+// ValidatorRequest ValidatorRequest is one top-up, partial exit or consolidation on a validator of the caller's tenant.
+// type and status are strings, not enums, so new values can be added without a breaking change.
+// Clients must accept values they do not know.
+type ValidatorRequest struct {
+	// AcceptedAmountGwei Amount accepted in gwei. Set for top-ups and partial exits that entered the queue.
+	AcceptedAmountGwei *string `json:"accepted_amount_gwei,omitempty"`
+
+	// ChangedAmountGwei Amount in gwei that the validator balance changed by. 0 for REJECTED and REMOVED_WITHOUT_EFFECT.
+	// Absent until the request is settled.
+	ChangedAmountGwei *string `json:"changed_amount_gwei,omitempty"`
+
+	// Id Request ID (UUID).
+	Id *string `json:"id,omitempty"`
+
+	// Pubkey Validator public key (96 hex chars with 0x prefix). For a CONSOLIDATION, the source.
+	Pubkey *string `json:"pubkey,omitempty"`
+
+	// RequestedAmountGwei Amount requested in gwei. Set for top-ups and partial exits only.
+	RequestedAmountGwei *string `json:"requested_amount_gwei,omitempty"`
+
+	// Status Current status: SUBMITTED, QUEUED, COMPLETED, REJECTED or REMOVED_WITHOUT_EFFECT. SUBMITTED means
+	// the outcome is not known yet, or that it can never be known. QUEUED means accepted into the beacon
+	// queue and waiting, or that the queue entry left without a settlement that can be proven. COMPLETED, REJECTED and REMOVED_WITHOUT_EFFECT are
+	// final and are never rewritten.
+	Status *string `json:"status,omitempty"`
+
+	// StatusAt Time the current status was set.
+	StatusAt *time.Time `json:"status_at,omitempty"`
+
+	// StatusEpoch Epoch in which the current status was set.
+	StatusEpoch *string `json:"status_epoch,omitempty"`
+
+	// StatusReason Why a SUBMITTED or QUEUED request can never be settled. Present only on such a request, and absent
+	// otherwise: an absent reason means the request is still being processed, or it is settled. Values:
+	// coverage_start, tracking_start, uncovered, event_incomplete, unpaired_entry and topup_unlinked. A
+	// string, not an enum: clients must accept values they do not know.
+	StatusReason *string `json:"status_reason,omitempty"`
+
+	// StatusSlot Slot in which the current status was set.
+	StatusSlot *string `json:"status_slot,omitempty"`
+
+	// SubmittedAt Time the request was made on chain (the time of submitted_slot).
+	SubmittedAt *time.Time `json:"submitted_at,omitempty"`
+
+	// SubmittedEpoch Epoch in which the request was made on chain.
+	SubmittedEpoch *string `json:"submitted_epoch,omitempty"`
+
+	// SubmittedSlot Slot in which the request was made on chain.
+	SubmittedSlot *string `json:"submitted_slot,omitempty"`
+
+	// TargetPubkey Target validator public key (96 hex chars with 0x prefix), for a CONSOLIDATION whose target is a
+	// validator of the caller's tenant. Absent otherwise, including when the target belongs to another tenant.
+	TargetPubkey *string `json:"target_pubkey,omitempty"`
+
+	// Type Request type: TOPUP, PARTIAL_EXIT or CONSOLIDATION. For a CONSOLIDATION, pubkey is the
+	// source. A switch to compounding credentials is a CONSOLIDATION whose target is the validator itself.
+	Type *string `json:"type,omitempty"`
+
+	// ValidatorIndex Beacon validator index of the source. Absent only when neither Concorde nor the validator
+	// registry knows it yet.
+	ValidatorIndex *string `json:"validator_index,omitempty"`
 }
 
 // ValidatorStatus ValidatorStatus defines the lifecycle state of a validator.
@@ -2708,6 +2813,9 @@ type StakingRouterServiceCreateTopupTransactionJSONRequestBody = CreateTopupTran
 // StakingRouterServiceCreateWithdrawTransactionJSONRequestBody defines body for StakingRouterServiceCreateWithdrawTransaction for application/json ContentType.
 type StakingRouterServiceCreateWithdrawTransactionJSONRequestBody = CreateWithdrawTransactionRequest
 
+// StakingRouterServiceListValidatorRequestsJSONRequestBody defines body for StakingRouterServiceListValidatorRequests for application/json ContentType.
+type StakingRouterServiceListValidatorRequestsJSONRequestBody = ListValidatorRequestsRequest
+
 // StakingRouterServiceGetDepositArtifactsJSONRequestBody defines body for StakingRouterServiceGetDepositArtifacts for application/json ContentType.
 type StakingRouterServiceGetDepositArtifactsJSONRequestBody = GetDepositArtifactsRequest
 
@@ -3514,6 +3622,11 @@ type ClientInterface interface {
 	// StakingRouterServiceGetTransactionStatus request
 	StakingRouterServiceGetTransactionStatus(ctx context.Context, transactionHash string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// StakingRouterServiceListValidatorRequestsWithBody request with any body
+	StakingRouterServiceListValidatorRequestsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	StakingRouterServiceListValidatorRequests(ctx context.Context, body StakingRouterServiceListValidatorRequestsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// StakingRouterServiceListValidators request
 	StakingRouterServiceListValidators(ctx context.Context, params *StakingRouterServiceListValidatorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -3852,6 +3965,30 @@ func (c *Client) StakingRouterServiceCreateWithdrawTransaction(ctx context.Conte
 
 func (c *Client) StakingRouterServiceGetTransactionStatus(ctx context.Context, transactionHash string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStakingRouterServiceGetTransactionStatusRequest(c.Server, transactionHash)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) StakingRouterServiceListValidatorRequestsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStakingRouterServiceListValidatorRequestsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) StakingRouterServiceListValidatorRequests(ctx context.Context, body StakingRouterServiceListValidatorRequestsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStakingRouterServiceListValidatorRequestsRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4879,6 +5016,46 @@ func NewStakingRouterServiceGetTransactionStatusRequest(server string, transacti
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewStakingRouterServiceListValidatorRequestsRequest calls the generic StakingRouterServiceListValidatorRequests builder with application/json body
+func NewStakingRouterServiceListValidatorRequestsRequest(server string, body StakingRouterServiceListValidatorRequestsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewStakingRouterServiceListValidatorRequestsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewStakingRouterServiceListValidatorRequestsRequestWithBody generates requests for StakingRouterServiceListValidatorRequests with any type of body
+func NewStakingRouterServiceListValidatorRequestsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/ethereum/validator-requests")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -6287,6 +6464,11 @@ type ClientWithResponsesInterface interface {
 	// StakingRouterServiceGetTransactionStatusWithResponse request
 	StakingRouterServiceGetTransactionStatusWithResponse(ctx context.Context, transactionHash string, reqEditors ...RequestEditorFn) (*StakingRouterServiceGetTransactionStatusResponse, error)
 
+	// StakingRouterServiceListValidatorRequestsWithBodyWithResponse request with any body
+	StakingRouterServiceListValidatorRequestsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StakingRouterServiceListValidatorRequestsResponse, error)
+
+	StakingRouterServiceListValidatorRequestsWithResponse(ctx context.Context, body StakingRouterServiceListValidatorRequestsJSONRequestBody, reqEditors ...RequestEditorFn) (*StakingRouterServiceListValidatorRequestsResponse, error)
+
 	// StakingRouterServiceListValidatorsWithResponse request
 	StakingRouterServiceListValidatorsWithResponse(ctx context.Context, params *StakingRouterServiceListValidatorsParams, reqEditors ...RequestEditorFn) (*StakingRouterServiceListValidatorsResponse, error)
 
@@ -6668,6 +6850,29 @@ func (r StakingRouterServiceGetTransactionStatusResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r StakingRouterServiceGetTransactionStatusResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type StakingRouterServiceListValidatorRequestsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ListValidatorRequestsResponse
+	JSON400      *interface{}
+}
+
+// Status returns HTTPResponse.Status
+func (r StakingRouterServiceListValidatorRequestsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StakingRouterServiceListValidatorRequestsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -7484,6 +7689,23 @@ func (c *ClientWithResponses) StakingRouterServiceGetTransactionStatusWithRespon
 		return nil, err
 	}
 	return ParseStakingRouterServiceGetTransactionStatusResponse(rsp)
+}
+
+// StakingRouterServiceListValidatorRequestsWithBodyWithResponse request with arbitrary body returning *StakingRouterServiceListValidatorRequestsResponse
+func (c *ClientWithResponses) StakingRouterServiceListValidatorRequestsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StakingRouterServiceListValidatorRequestsResponse, error) {
+	rsp, err := c.StakingRouterServiceListValidatorRequestsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStakingRouterServiceListValidatorRequestsResponse(rsp)
+}
+
+func (c *ClientWithResponses) StakingRouterServiceListValidatorRequestsWithResponse(ctx context.Context, body StakingRouterServiceListValidatorRequestsJSONRequestBody, reqEditors ...RequestEditorFn) (*StakingRouterServiceListValidatorRequestsResponse, error) {
+	rsp, err := c.StakingRouterServiceListValidatorRequests(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStakingRouterServiceListValidatorRequestsResponse(rsp)
 }
 
 // StakingRouterServiceListValidatorsWithResponse request returning *StakingRouterServiceListValidatorsResponse
@@ -8411,6 +8633,48 @@ func ParseStakingRouterServiceGetTransactionStatusResponse(rsp *http.Response) (
 
 	case responseContentTypeMatches(rsp.Header.Get("Content-Type"), "application/json") && rsp.StatusCode == 404:
 		return parseStakingRouterServiceGetTransactionStatusResponseJSON404(response, bodyBytes)
+
+	}
+	return response, nil
+}
+
+func parseStakingRouterServiceListValidatorRequestsResponseJSON200(response *StakingRouterServiceListValidatorRequestsResponse, bodyBytes []byte) (*StakingRouterServiceListValidatorRequestsResponse, error) {
+	var dest ListValidatorRequestsResponse
+	if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+		return nil, err
+	}
+	response.JSON200 = &dest
+	return response, nil
+}
+
+func parseStakingRouterServiceListValidatorRequestsResponseJSON400(response *StakingRouterServiceListValidatorRequestsResponse, bodyBytes []byte) (*StakingRouterServiceListValidatorRequestsResponse, error) {
+	var dest interface{}
+	if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+		return nil, err
+	}
+	response.JSON400 = &dest
+	return response, nil
+}
+
+// ParseStakingRouterServiceListValidatorRequestsResponse parses an HTTP response from a StakingRouterServiceListValidatorRequestsWithResponse call
+func ParseStakingRouterServiceListValidatorRequestsResponse(rsp *http.Response) (*StakingRouterServiceListValidatorRequestsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StakingRouterServiceListValidatorRequestsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+	switch {
+
+	case responseContentTypeMatches(rsp.Header.Get("Content-Type"), "application/json") && rsp.StatusCode == 200:
+		return parseStakingRouterServiceListValidatorRequestsResponseJSON200(response, bodyBytes)
+
+	case responseContentTypeMatches(rsp.Header.Get("Content-Type"), "application/json") && rsp.StatusCode == 400:
+		return parseStakingRouterServiceListValidatorRequestsResponseJSON400(response, bodyBytes)
 
 	}
 	return response, nil

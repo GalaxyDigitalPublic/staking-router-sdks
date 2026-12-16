@@ -26,6 +26,7 @@ const (
 	StakingRouterService_ListValidators_FullMethodName               = "/public.ethereum.v1.StakingRouterService/ListValidators"
 	StakingRouterService_GetValidator_FullMethodName                 = "/public.ethereum.v1.StakingRouterService/GetValidator"
 	StakingRouterService_GetValidatorsSummary_FullMethodName         = "/public.ethereum.v1.StakingRouterService/GetValidatorsSummary"
+	StakingRouterService_ListValidatorRequests_FullMethodName        = "/public.ethereum.v1.StakingRouterService/ListValidatorRequests"
 	StakingRouterService_GetDepositArtifacts_FullMethodName          = "/public.ethereum.v1.StakingRouterService/GetDepositArtifacts"
 	StakingRouterService_GetExitArtifacts_FullMethodName             = "/public.ethereum.v1.StakingRouterService/GetExitArtifacts"
 	StakingRouterService_Provision_FullMethodName                    = "/public.ethereum.v1.StakingRouterService/Provision"
@@ -65,6 +66,8 @@ type StakingRouterServiceClient interface {
 	// registers it last (Handle prepends), giving it higher match priority
 	// over the /{pubkey} wildcard pattern.
 	GetValidatorsSummary(ctx context.Context, in *GetValidatorsSummaryRequest, opts ...grpc.CallOption) (*GetValidatorsSummaryResponse, error)
+	// ListValidatorRequests lists the top-ups, partial exits and consolidations on the caller's validators.
+	ListValidatorRequests(ctx context.Context, in *ListValidatorRequestsRequest, opts ...grpc.CallOption) (*ListValidatorRequestsResponse, error)
 	// GetDepositArtifacts retrieves deposit data artifacts for validators.
 	GetDepositArtifacts(ctx context.Context, in *GetDepositArtifactsRequest, opts ...grpc.CallOption) (*GetDepositArtifactsResponse, error)
 	// GetExitArtifacts retrieves exit message artifacts for validators.
@@ -169,6 +172,16 @@ func (c *stakingRouterServiceClient) GetValidatorsSummary(ctx context.Context, i
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetValidatorsSummaryResponse)
 	err := c.cc.Invoke(ctx, StakingRouterService_GetValidatorsSummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *stakingRouterServiceClient) ListValidatorRequests(ctx context.Context, in *ListValidatorRequestsRequest, opts ...grpc.CallOption) (*ListValidatorRequestsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListValidatorRequestsResponse)
+	err := c.cc.Invoke(ctx, StakingRouterService_ListValidatorRequests_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -338,6 +351,8 @@ type StakingRouterServiceServer interface {
 	// registers it last (Handle prepends), giving it higher match priority
 	// over the /{pubkey} wildcard pattern.
 	GetValidatorsSummary(context.Context, *GetValidatorsSummaryRequest) (*GetValidatorsSummaryResponse, error)
+	// ListValidatorRequests lists the top-ups, partial exits and consolidations on the caller's validators.
+	ListValidatorRequests(context.Context, *ListValidatorRequestsRequest) (*ListValidatorRequestsResponse, error)
 	// GetDepositArtifacts retrieves deposit data artifacts for validators.
 	GetDepositArtifacts(context.Context, *GetDepositArtifactsRequest) (*GetDepositArtifactsResponse, error)
 	// GetExitArtifacts retrieves exit message artifacts for validators.
@@ -398,6 +413,9 @@ func (UnimplementedStakingRouterServiceServer) GetValidator(context.Context, *Ge
 }
 func (UnimplementedStakingRouterServiceServer) GetValidatorsSummary(context.Context, *GetValidatorsSummaryRequest) (*GetValidatorsSummaryResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetValidatorsSummary not implemented")
+}
+func (UnimplementedStakingRouterServiceServer) ListValidatorRequests(context.Context, *ListValidatorRequestsRequest) (*ListValidatorRequestsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListValidatorRequests not implemented")
 }
 func (UnimplementedStakingRouterServiceServer) GetDepositArtifacts(context.Context, *GetDepositArtifactsRequest) (*GetDepositArtifactsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetDepositArtifacts not implemented")
@@ -584,6 +602,24 @@ func _StakingRouterService_GetValidatorsSummary_Handler(srv interface{}, ctx con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(StakingRouterServiceServer).GetValidatorsSummary(ctx, req.(*GetValidatorsSummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _StakingRouterService_ListValidatorRequests_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListValidatorRequestsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(StakingRouterServiceServer).ListValidatorRequests(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: StakingRouterService_ListValidatorRequests_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(StakingRouterServiceServer).ListValidatorRequests(ctx, req.(*ListValidatorRequestsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -874,6 +910,10 @@ var StakingRouterService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetValidatorsSummary",
 			Handler:    _StakingRouterService_GetValidatorsSummary_Handler,
+		},
+		{
+			MethodName: "ListValidatorRequests",
+			Handler:    _StakingRouterService_ListValidatorRequests_Handler,
 		},
 		{
 			MethodName: "GetDepositArtifacts",

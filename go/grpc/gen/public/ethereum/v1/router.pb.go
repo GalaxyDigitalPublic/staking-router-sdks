@@ -719,7 +719,7 @@ var File_public_ethereum_v1_router_proto protoreflect.FileDescriptor
 
 const file_public_ethereum_v1_router_proto_rawDesc = "" +
 	"\n" +
-	"\x1fpublic/ethereum/v1/router.proto\x12\x12public.ethereum.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a.protoc-gen-openapiv2/options/annotations.proto\x1a\"public/ethereum/v1/artifacts.proto\x1a\x1dpublic/ethereum/v1/fees.proto\x1a#public/ethereum/v1/operations.proto\x1a\"public/ethereum/v1/operators.proto\x1a%public/ethereum/v1/transactions.proto\x1a#public/ethereum/v1/validators.proto\x1a$public/ethereum/v1/withdrawals.proto\x1a public/ethereum/v1/rewards.proto\"\xb8\x05\n" +
+	"\x1fpublic/ethereum/v1/router.proto\x12\x12public.ethereum.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a.protoc-gen-openapiv2/options/annotations.proto\x1a\"public/ethereum/v1/artifacts.proto\x1a\x1dpublic/ethereum/v1/fees.proto\x1a#public/ethereum/v1/operations.proto\x1a\"public/ethereum/v1/operators.proto\x1a%public/ethereum/v1/transactions.proto\x1a#public/ethereum/v1/validators.proto\x1a$public/ethereum/v1/withdrawals.proto\x1a public/ethereum/v1/rewards.proto\x1a+public/ethereum/v1/validator_requests.proto\"\xb8\x05\n" +
 	"\x10ProvisionRequest\x12/\n" +
 	"\x11client_request_id\x18\x01 \x01(\tB\x03\xe0A\x02R\x0fclientRequestId\x12\x1f\n" +
 	"\boperator\x18\x02 \x01(\tB\x03\xe0A\x02R\boperator\x12,\n" +
@@ -769,7 +769,7 @@ const file_public_ethereum_v1_router_proto_rawDesc = "" +
 	"\x06pubkey\x18\x01 \x01(\tB\x03\xe0A\x02R\x06pubkey\x127\n" +
 	"\x15fee_recipient_address\x18\x02 \x01(\tB\x03\xe0A\x02R\x13feeRecipientAddress\"Y\n" +
 	"\x1aUpdateFeeRecipientResponse\x12;\n" +
-	"\toperation\x18\x01 \x01(\v2\x1d.public.ethereum.v1.OperationR\toperation2\xb0\xe6\x01\n" +
+	"\toperation\x18\x01 \x01(\v2\x1d.public.ethereum.v1.OperationR\toperation2\xbc\xf7\x01\n" +
 	"\x14StakingRouterService\x12\x9d\x05\n" +
 	"\fGetOperation\x12'.public.ethereum.v1.GetOperationRequest\x1a(.public.ethereum.v1.GetOperationResponse\"\xb9\x04\x92A\x91\x04\n" +
 	"\n" +
@@ -820,7 +820,15 @@ const file_public_ethereum_v1_router_proto_rawDesc = "" +
 	"\x13Ethereum Validators\x12\x16Get validators summary\x1a/Retrieve aggregate statistics about validators.J\xb8\x01\n" +
 	"\x03200\x12\xb0\x01\n" +
 	"\x1cValidator summary statistics\"\x8f\x01\n" +
-	"\x10application/json\x12{{\"total_validators\":\"42\",\"by_status\":[{\"status\":\"ACTIVE\",\"count\":\"40\"}],\"by_operator\":[{\"operator\":\"galaxy\",\"count\":\"30\"}]}\x82\xd3\xe4\x93\x02!\x12\x1f/v1/ethereum/validators/summary\x12\x81\x06\n" +
+	"\x10application/json\x12{{\"total_validators\":\"42\",\"by_status\":[{\"status\":\"ACTIVE\",\"count\":\"40\"}],\"by_operator\":[{\"operator\":\"galaxy\",\"count\":\"30\"}]}\x82\xd3\xe4\x93\x02!\x12\x1f/v1/ethereum/validators/summary\x12\x89\x11\n" +
+	"\x15ListValidatorRequests\x120.public.ethereum.v1.ListValidatorRequestsRequest\x1a1.public.ethereum.v1.ListValidatorRequestsResponse\"\x8a\x10\x92A\xdc\x0f\n" +
+	"\x13Ethereum Validators\x12\x17List validator requests\x1a\xb6\x06Retrieve the top-ups, partial exits and consolidations on the caller's validators, newest first. Each entry carries its current status, the epoch, slot and time it was set, and its amounts in gwei. `type` (`TOPUP`, `PARTIAL_EXIT` or `CONSOLIDATION`) and `status` (`SUBMITTED`, `QUEUED`, `COMPLETED`, `REJECTED` or `REMOVED_WITHOUT_EFFECT`) are exact, case-sensitive names. Omit a filter to match all values. `start_epoch`/`end_epoch` bound `submitted_epoch`, and `start_date`/`end_date` (UTC, YYYY-MM-DD) bound the submission date; both bounds are inclusive. A range is optional. Send either the epoch pair or the date pair, not both. A request that can never settle keeps its SUBMITTED or QUEUED status for good, and `status_reason` says why. History starts when tracking starts; requests made before that are not listed.J\x9e\x04\n" +
+	"\x03200\x12\x96\x04\n" +
+	"\x1aPage of validator requests\"\xf7\x03\n" +
+	"\x10application/json\x12\xe2\x03{\"requests\":[{\"id\":\"6f1c0b52-6c0e-4b7e-9d0a-0c5d2a3f9a11\",\"type\":\"PARTIAL_EXIT\",\"pubkey\":\"0x8a2f5c3b...\",\"status\":\"COMPLETED\",\"status_epoch\":\"123460\",\"status_slot\":\"3950720\",\"status_at\":\"2026-12-15T10:21:35Z\",\"submitted_epoch\":\"123400\",\"submitted_slot\":\"3948800\",\"submitted_at\":\"2026-12-15T10:18:00Z\",\"validator_index\":\"1221841\",\"requested_amount_gwei\":\"5000000000\",\"accepted_amount_gwei\":\"5000000000\",\"changed_amount_gwei\":\"5000000000\"}],\"metadata\":{\"next_cursor\":\"<NEXT_CURSOR>\"}}J\xd1\x04\n" +
+	"\x03400\x12\xc9\x04\n" +
+	"\x93\x03Invalid filter or pagination parameter. An unsupported `type` is `UNSUPPORTED_OPERATION_TYPE` and an unsupported `status` is `UNSUPPORTED_OPERATION_STATUS`, each with `details.parameter` naming the key. A date range and an epoch range sent together is `INVALID_REQUEST`. A malformed or reversed date range is `INVALID_DATE_RANGE`. A single epoch bound or a reversed epoch range is `INVALID_EPOCH_RANGE`.\"\xb0\x01\n" +
+	"\x10application/json\x12\x9b\x01{\"error\":{\"code\":\"UNSUPPORTED_OPERATION_TYPE\",\"message\":\"field \\\"type\\\" must be one of TOPUP, PARTIAL_EXIT, CONSOLIDATION\",\"details\":{\"parameter\":\"type\"}}}\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/ethereum/validator-requests\x12\x81\x06\n" +
 	"\x13GetDepositArtifacts\x12..public.ethereum.v1.GetDepositArtifactsRequest\x1a/.public.ethereum.v1.GetDepositArtifactsResponse\"\x88\x05\x92A\xd0\x04\n" +
 	"\x13Ethereum Validators\x12\x15Get deposit artifacts\x1a\x9d\x01Retrieve deposit data artifacts created during validator provisioning.\n" +
 	"\n" +
@@ -1125,33 +1133,35 @@ var file_public_ethereum_v1_router_proto_goTypes = []any{
 	(*ListValidatorsRequest)(nil),                // 19: public.ethereum.v1.ListValidatorsRequest
 	(*GetValidatorRequest)(nil),                  // 20: public.ethereum.v1.GetValidatorRequest
 	(*GetValidatorsSummaryRequest)(nil),          // 21: public.ethereum.v1.GetValidatorsSummaryRequest
-	(*GetDepositArtifactsRequest)(nil),           // 22: public.ethereum.v1.GetDepositArtifactsRequest
-	(*GetExitArtifactsRequest)(nil),              // 23: public.ethereum.v1.GetExitArtifactsRequest
-	(*CreateTopupTransactionRequest)(nil),        // 24: public.ethereum.v1.CreateTopupTransactionRequest
-	(*CreateWithdrawTransactionRequest)(nil),     // 25: public.ethereum.v1.CreateWithdrawTransactionRequest
-	(*CreateConsolidateTransactionRequest)(nil),  // 26: public.ethereum.v1.CreateConsolidateTransactionRequest
-	(*BroadcastTransactionRequest)(nil),          // 27: public.ethereum.v1.BroadcastTransactionRequest
-	(*GetTransactionStatusRequest)(nil),          // 28: public.ethereum.v1.GetTransactionStatusRequest
-	(*GetFeesRequest)(nil),                       // 29: public.ethereum.v1.GetFeesRequest
-	(*ListWithdrawalsRequest)(nil),               // 30: public.ethereum.v1.ListWithdrawalsRequest
-	(*GetRewardsRequest)(nil),                    // 31: public.ethereum.v1.GetRewardsRequest
-	(*GetOperationResponse)(nil),                 // 32: public.ethereum.v1.GetOperationResponse
-	(*ListOperationsResponse)(nil),               // 33: public.ethereum.v1.ListOperationsResponse
-	(*ListOperatorsResponse)(nil),                // 34: public.ethereum.v1.ListOperatorsResponse
-	(*GetOperatorResponse)(nil),                  // 35: public.ethereum.v1.GetOperatorResponse
-	(*ListValidatorsResponse)(nil),               // 36: public.ethereum.v1.ListValidatorsResponse
-	(*GetValidatorResponse)(nil),                 // 37: public.ethereum.v1.GetValidatorResponse
-	(*GetValidatorsSummaryResponse)(nil),         // 38: public.ethereum.v1.GetValidatorsSummaryResponse
-	(*GetDepositArtifactsResponse)(nil),          // 39: public.ethereum.v1.GetDepositArtifactsResponse
-	(*GetExitArtifactsResponse)(nil),             // 40: public.ethereum.v1.GetExitArtifactsResponse
-	(*CreateTopupTransactionResponse)(nil),       // 41: public.ethereum.v1.CreateTopupTransactionResponse
-	(*CreateWithdrawTransactionResponse)(nil),    // 42: public.ethereum.v1.CreateWithdrawTransactionResponse
-	(*CreateConsolidateTransactionResponse)(nil), // 43: public.ethereum.v1.CreateConsolidateTransactionResponse
-	(*BroadcastTransactionResponse)(nil),         // 44: public.ethereum.v1.BroadcastTransactionResponse
-	(*GetTransactionStatusResponse)(nil),         // 45: public.ethereum.v1.GetTransactionStatusResponse
-	(*GetFeesResponse)(nil),                      // 46: public.ethereum.v1.GetFeesResponse
-	(*ListWithdrawalsResponse)(nil),              // 47: public.ethereum.v1.ListWithdrawalsResponse
-	(*GetRewardsResponse)(nil),                   // 48: public.ethereum.v1.GetRewardsResponse
+	(*ListValidatorRequestsRequest)(nil),         // 22: public.ethereum.v1.ListValidatorRequestsRequest
+	(*GetDepositArtifactsRequest)(nil),           // 23: public.ethereum.v1.GetDepositArtifactsRequest
+	(*GetExitArtifactsRequest)(nil),              // 24: public.ethereum.v1.GetExitArtifactsRequest
+	(*CreateTopupTransactionRequest)(nil),        // 25: public.ethereum.v1.CreateTopupTransactionRequest
+	(*CreateWithdrawTransactionRequest)(nil),     // 26: public.ethereum.v1.CreateWithdrawTransactionRequest
+	(*CreateConsolidateTransactionRequest)(nil),  // 27: public.ethereum.v1.CreateConsolidateTransactionRequest
+	(*BroadcastTransactionRequest)(nil),          // 28: public.ethereum.v1.BroadcastTransactionRequest
+	(*GetTransactionStatusRequest)(nil),          // 29: public.ethereum.v1.GetTransactionStatusRequest
+	(*GetFeesRequest)(nil),                       // 30: public.ethereum.v1.GetFeesRequest
+	(*ListWithdrawalsRequest)(nil),               // 31: public.ethereum.v1.ListWithdrawalsRequest
+	(*GetRewardsRequest)(nil),                    // 32: public.ethereum.v1.GetRewardsRequest
+	(*GetOperationResponse)(nil),                 // 33: public.ethereum.v1.GetOperationResponse
+	(*ListOperationsResponse)(nil),               // 34: public.ethereum.v1.ListOperationsResponse
+	(*ListOperatorsResponse)(nil),                // 35: public.ethereum.v1.ListOperatorsResponse
+	(*GetOperatorResponse)(nil),                  // 36: public.ethereum.v1.GetOperatorResponse
+	(*ListValidatorsResponse)(nil),               // 37: public.ethereum.v1.ListValidatorsResponse
+	(*GetValidatorResponse)(nil),                 // 38: public.ethereum.v1.GetValidatorResponse
+	(*GetValidatorsSummaryResponse)(nil),         // 39: public.ethereum.v1.GetValidatorsSummaryResponse
+	(*ListValidatorRequestsResponse)(nil),        // 40: public.ethereum.v1.ListValidatorRequestsResponse
+	(*GetDepositArtifactsResponse)(nil),          // 41: public.ethereum.v1.GetDepositArtifactsResponse
+	(*GetExitArtifactsResponse)(nil),             // 42: public.ethereum.v1.GetExitArtifactsResponse
+	(*CreateTopupTransactionResponse)(nil),       // 43: public.ethereum.v1.CreateTopupTransactionResponse
+	(*CreateWithdrawTransactionResponse)(nil),    // 44: public.ethereum.v1.CreateWithdrawTransactionResponse
+	(*CreateConsolidateTransactionResponse)(nil), // 45: public.ethereum.v1.CreateConsolidateTransactionResponse
+	(*BroadcastTransactionResponse)(nil),         // 46: public.ethereum.v1.BroadcastTransactionResponse
+	(*GetTransactionStatusResponse)(nil),         // 47: public.ethereum.v1.GetTransactionStatusResponse
+	(*GetFeesResponse)(nil),                      // 48: public.ethereum.v1.GetFeesResponse
+	(*ListWithdrawalsResponse)(nil),              // 49: public.ethereum.v1.ListWithdrawalsResponse
+	(*GetRewardsResponse)(nil),                   // 50: public.ethereum.v1.GetRewardsResponse
 }
 var file_public_ethereum_v1_router_proto_depIdxs = []int32{
 	10, // 0: public.ethereum.v1.ProvisionRequest.galaxy_params:type_name -> public.ethereum.v1.GalaxyProvisionParams
@@ -1171,43 +1181,45 @@ var file_public_ethereum_v1_router_proto_depIdxs = []int32{
 	19, // 14: public.ethereum.v1.StakingRouterService.ListValidators:input_type -> public.ethereum.v1.ListValidatorsRequest
 	20, // 15: public.ethereum.v1.StakingRouterService.GetValidator:input_type -> public.ethereum.v1.GetValidatorRequest
 	21, // 16: public.ethereum.v1.StakingRouterService.GetValidatorsSummary:input_type -> public.ethereum.v1.GetValidatorsSummaryRequest
-	22, // 17: public.ethereum.v1.StakingRouterService.GetDepositArtifacts:input_type -> public.ethereum.v1.GetDepositArtifactsRequest
-	23, // 18: public.ethereum.v1.StakingRouterService.GetExitArtifacts:input_type -> public.ethereum.v1.GetExitArtifactsRequest
-	0,  // 19: public.ethereum.v1.StakingRouterService.Provision:input_type -> public.ethereum.v1.ProvisionRequest
-	2,  // 20: public.ethereum.v1.StakingRouterService.Exit:input_type -> public.ethereum.v1.ExitRequest
-	5,  // 21: public.ethereum.v1.StakingRouterService.ExitPreSigned:input_type -> public.ethereum.v1.ExitPreSignedRequest
-	7,  // 22: public.ethereum.v1.StakingRouterService.UpdateFeeRecipient:input_type -> public.ethereum.v1.UpdateFeeRecipientRequest
-	24, // 23: public.ethereum.v1.StakingRouterService.CreateTopupTransaction:input_type -> public.ethereum.v1.CreateTopupTransactionRequest
-	25, // 24: public.ethereum.v1.StakingRouterService.CreateWithdrawTransaction:input_type -> public.ethereum.v1.CreateWithdrawTransactionRequest
-	26, // 25: public.ethereum.v1.StakingRouterService.CreateConsolidateTransaction:input_type -> public.ethereum.v1.CreateConsolidateTransactionRequest
-	27, // 26: public.ethereum.v1.StakingRouterService.BroadcastTransaction:input_type -> public.ethereum.v1.BroadcastTransactionRequest
-	28, // 27: public.ethereum.v1.StakingRouterService.GetTransactionStatus:input_type -> public.ethereum.v1.GetTransactionStatusRequest
-	29, // 28: public.ethereum.v1.StakingRouterService.GetFees:input_type -> public.ethereum.v1.GetFeesRequest
-	30, // 29: public.ethereum.v1.StakingRouterService.ListWithdrawals:input_type -> public.ethereum.v1.ListWithdrawalsRequest
-	31, // 30: public.ethereum.v1.StakingRouterService.GetRewards:input_type -> public.ethereum.v1.GetRewardsRequest
-	32, // 31: public.ethereum.v1.StakingRouterService.GetOperation:output_type -> public.ethereum.v1.GetOperationResponse
-	33, // 32: public.ethereum.v1.StakingRouterService.ListOperations:output_type -> public.ethereum.v1.ListOperationsResponse
-	34, // 33: public.ethereum.v1.StakingRouterService.ListOperators:output_type -> public.ethereum.v1.ListOperatorsResponse
-	35, // 34: public.ethereum.v1.StakingRouterService.GetOperator:output_type -> public.ethereum.v1.GetOperatorResponse
-	36, // 35: public.ethereum.v1.StakingRouterService.ListValidators:output_type -> public.ethereum.v1.ListValidatorsResponse
-	37, // 36: public.ethereum.v1.StakingRouterService.GetValidator:output_type -> public.ethereum.v1.GetValidatorResponse
-	38, // 37: public.ethereum.v1.StakingRouterService.GetValidatorsSummary:output_type -> public.ethereum.v1.GetValidatorsSummaryResponse
-	39, // 38: public.ethereum.v1.StakingRouterService.GetDepositArtifacts:output_type -> public.ethereum.v1.GetDepositArtifactsResponse
-	40, // 39: public.ethereum.v1.StakingRouterService.GetExitArtifacts:output_type -> public.ethereum.v1.GetExitArtifactsResponse
-	1,  // 40: public.ethereum.v1.StakingRouterService.Provision:output_type -> public.ethereum.v1.ProvisionResponse
-	4,  // 41: public.ethereum.v1.StakingRouterService.Exit:output_type -> public.ethereum.v1.ExitResponse
-	6,  // 42: public.ethereum.v1.StakingRouterService.ExitPreSigned:output_type -> public.ethereum.v1.ExitPreSignedResponse
-	9,  // 43: public.ethereum.v1.StakingRouterService.UpdateFeeRecipient:output_type -> public.ethereum.v1.UpdateFeeRecipientResponse
-	41, // 44: public.ethereum.v1.StakingRouterService.CreateTopupTransaction:output_type -> public.ethereum.v1.CreateTopupTransactionResponse
-	42, // 45: public.ethereum.v1.StakingRouterService.CreateWithdrawTransaction:output_type -> public.ethereum.v1.CreateWithdrawTransactionResponse
-	43, // 46: public.ethereum.v1.StakingRouterService.CreateConsolidateTransaction:output_type -> public.ethereum.v1.CreateConsolidateTransactionResponse
-	44, // 47: public.ethereum.v1.StakingRouterService.BroadcastTransaction:output_type -> public.ethereum.v1.BroadcastTransactionResponse
-	45, // 48: public.ethereum.v1.StakingRouterService.GetTransactionStatus:output_type -> public.ethereum.v1.GetTransactionStatusResponse
-	46, // 49: public.ethereum.v1.StakingRouterService.GetFees:output_type -> public.ethereum.v1.GetFeesResponse
-	47, // 50: public.ethereum.v1.StakingRouterService.ListWithdrawals:output_type -> public.ethereum.v1.ListWithdrawalsResponse
-	48, // 51: public.ethereum.v1.StakingRouterService.GetRewards:output_type -> public.ethereum.v1.GetRewardsResponse
-	31, // [31:52] is the sub-list for method output_type
-	10, // [10:31] is the sub-list for method input_type
+	22, // 17: public.ethereum.v1.StakingRouterService.ListValidatorRequests:input_type -> public.ethereum.v1.ListValidatorRequestsRequest
+	23, // 18: public.ethereum.v1.StakingRouterService.GetDepositArtifacts:input_type -> public.ethereum.v1.GetDepositArtifactsRequest
+	24, // 19: public.ethereum.v1.StakingRouterService.GetExitArtifacts:input_type -> public.ethereum.v1.GetExitArtifactsRequest
+	0,  // 20: public.ethereum.v1.StakingRouterService.Provision:input_type -> public.ethereum.v1.ProvisionRequest
+	2,  // 21: public.ethereum.v1.StakingRouterService.Exit:input_type -> public.ethereum.v1.ExitRequest
+	5,  // 22: public.ethereum.v1.StakingRouterService.ExitPreSigned:input_type -> public.ethereum.v1.ExitPreSignedRequest
+	7,  // 23: public.ethereum.v1.StakingRouterService.UpdateFeeRecipient:input_type -> public.ethereum.v1.UpdateFeeRecipientRequest
+	25, // 24: public.ethereum.v1.StakingRouterService.CreateTopupTransaction:input_type -> public.ethereum.v1.CreateTopupTransactionRequest
+	26, // 25: public.ethereum.v1.StakingRouterService.CreateWithdrawTransaction:input_type -> public.ethereum.v1.CreateWithdrawTransactionRequest
+	27, // 26: public.ethereum.v1.StakingRouterService.CreateConsolidateTransaction:input_type -> public.ethereum.v1.CreateConsolidateTransactionRequest
+	28, // 27: public.ethereum.v1.StakingRouterService.BroadcastTransaction:input_type -> public.ethereum.v1.BroadcastTransactionRequest
+	29, // 28: public.ethereum.v1.StakingRouterService.GetTransactionStatus:input_type -> public.ethereum.v1.GetTransactionStatusRequest
+	30, // 29: public.ethereum.v1.StakingRouterService.GetFees:input_type -> public.ethereum.v1.GetFeesRequest
+	31, // 30: public.ethereum.v1.StakingRouterService.ListWithdrawals:input_type -> public.ethereum.v1.ListWithdrawalsRequest
+	32, // 31: public.ethereum.v1.StakingRouterService.GetRewards:input_type -> public.ethereum.v1.GetRewardsRequest
+	33, // 32: public.ethereum.v1.StakingRouterService.GetOperation:output_type -> public.ethereum.v1.GetOperationResponse
+	34, // 33: public.ethereum.v1.StakingRouterService.ListOperations:output_type -> public.ethereum.v1.ListOperationsResponse
+	35, // 34: public.ethereum.v1.StakingRouterService.ListOperators:output_type -> public.ethereum.v1.ListOperatorsResponse
+	36, // 35: public.ethereum.v1.StakingRouterService.GetOperator:output_type -> public.ethereum.v1.GetOperatorResponse
+	37, // 36: public.ethereum.v1.StakingRouterService.ListValidators:output_type -> public.ethereum.v1.ListValidatorsResponse
+	38, // 37: public.ethereum.v1.StakingRouterService.GetValidator:output_type -> public.ethereum.v1.GetValidatorResponse
+	39, // 38: public.ethereum.v1.StakingRouterService.GetValidatorsSummary:output_type -> public.ethereum.v1.GetValidatorsSummaryResponse
+	40, // 39: public.ethereum.v1.StakingRouterService.ListValidatorRequests:output_type -> public.ethereum.v1.ListValidatorRequestsResponse
+	41, // 40: public.ethereum.v1.StakingRouterService.GetDepositArtifacts:output_type -> public.ethereum.v1.GetDepositArtifactsResponse
+	42, // 41: public.ethereum.v1.StakingRouterService.GetExitArtifacts:output_type -> public.ethereum.v1.GetExitArtifactsResponse
+	1,  // 42: public.ethereum.v1.StakingRouterService.Provision:output_type -> public.ethereum.v1.ProvisionResponse
+	4,  // 43: public.ethereum.v1.StakingRouterService.Exit:output_type -> public.ethereum.v1.ExitResponse
+	6,  // 44: public.ethereum.v1.StakingRouterService.ExitPreSigned:output_type -> public.ethereum.v1.ExitPreSignedResponse
+	9,  // 45: public.ethereum.v1.StakingRouterService.UpdateFeeRecipient:output_type -> public.ethereum.v1.UpdateFeeRecipientResponse
+	43, // 46: public.ethereum.v1.StakingRouterService.CreateTopupTransaction:output_type -> public.ethereum.v1.CreateTopupTransactionResponse
+	44, // 47: public.ethereum.v1.StakingRouterService.CreateWithdrawTransaction:output_type -> public.ethereum.v1.CreateWithdrawTransactionResponse
+	45, // 48: public.ethereum.v1.StakingRouterService.CreateConsolidateTransaction:output_type -> public.ethereum.v1.CreateConsolidateTransactionResponse
+	46, // 49: public.ethereum.v1.StakingRouterService.BroadcastTransaction:output_type -> public.ethereum.v1.BroadcastTransactionResponse
+	47, // 50: public.ethereum.v1.StakingRouterService.GetTransactionStatus:output_type -> public.ethereum.v1.GetTransactionStatusResponse
+	48, // 51: public.ethereum.v1.StakingRouterService.GetFees:output_type -> public.ethereum.v1.GetFeesResponse
+	49, // 52: public.ethereum.v1.StakingRouterService.ListWithdrawals:output_type -> public.ethereum.v1.ListWithdrawalsResponse
+	50, // 53: public.ethereum.v1.StakingRouterService.GetRewards:output_type -> public.ethereum.v1.GetRewardsResponse
+	32, // [32:54] is the sub-list for method output_type
+	10, // [10:32] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
 	10, // [10:10] is the sub-list for extension extendee
 	0,  // [0:10] is the sub-list for field type_name
@@ -1226,6 +1238,7 @@ func file_public_ethereum_v1_router_proto_init() {
 	file_public_ethereum_v1_validators_proto_init()
 	file_public_ethereum_v1_withdrawals_proto_init()
 	file_public_ethereum_v1_rewards_proto_init()
+	file_public_ethereum_v1_validator_requests_proto_init()
 	file_public_ethereum_v1_router_proto_msgTypes[0].OneofWrappers = []any{
 		(*ProvisionRequest_GalaxyParams)(nil),
 		(*ProvisionRequest_FigmentParams)(nil),
