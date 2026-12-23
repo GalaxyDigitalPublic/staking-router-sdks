@@ -1,6 +1,6 @@
 module github.com/GalaxyDigitalPublic/staking-router-sdks/go/grpc
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0

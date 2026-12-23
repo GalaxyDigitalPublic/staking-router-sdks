@@ -1,6 +1,6 @@
 module github.com/GalaxyDigitalPublic/staking-router-sdks/go/rest
 
-go 1.26.11
+go 1.26.12
 
 require github.com/oapi-codegen/runtime v1.4.0
 
